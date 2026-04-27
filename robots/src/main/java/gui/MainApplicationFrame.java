@@ -2,13 +2,12 @@ package gui;
 
 import java.awt.Dimension;
 import java.awt.Toolkit;
-import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.*;
 import log.Logger;
 
-public class MainApplicationFrame extends JFrame { //наследует функционал стандартного окна ос
+public class MainApplicationFrame extends JFrame {
     private final JDesktopPane desktopPane = new JDesktopPane();
 
     public MainApplicationFrame() {
@@ -18,25 +17,26 @@ public class MainApplicationFrame extends JFrame { //наследует функ
                 screenSize.width  - inset*2,
                 screenSize.height - inset*2);
 
-        setContentPane(desktopPane); //делает рабочий стол главное областью окна
+        setContentPane(desktopPane);
 
-        addWindow(createLogWindow()); //начальные окна
-        addWindow(new GameWindow()); //размер задается внутри или через pack()
+        addWindow(createLogWindow());
+        addWindow(new GameWindow());
 
-        MenuManager menuManager = new MenuManager(this); //инициализация через отдельный класс
+        MenuManager menuManager = new MenuManager(this);
         setJMenuBar(menuManager.generateMenuBar());
 
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE); //обработка выхода из приложения
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                performExit(); //после нажатия
+                performExit();
             }
         });
     }
 
     protected LogWindow createLogWindow() {
         LogWindow logWindow = new LogWindow(Logger.getDefaultLogSource());
+        logWindow.setTitle("Протокол работы");
         logWindow.setLocation(10,10);
         logWindow.setSize(300, 800);
         setMinimumSize(logWindow.getSize());
@@ -45,12 +45,12 @@ public class MainApplicationFrame extends JFrame { //наследует функ
         return logWindow;
     }
 
-    protected void addWindow(JInternalFrame frame) { //логика добавления
+    protected void addWindow(JInternalFrame frame) {
         desktopPane.add(frame);
         frame.setVisible(true);
     }
 
-    public void setLookAndFeel(String className) { //паблик чтобы MM мог вызвать
+    public void setLookAndFeel(String className) {
         try {
             UIManager.setLookAndFeel(className);
             SwingUtilities.updateComponentTreeUI(this);
@@ -59,18 +59,16 @@ public class MainApplicationFrame extends JFrame { //наследует функ
         }
     }
 
-    public void performExit() { //диалог подтверждения на русском
-        Object[] options = {"Да", "Нет"};
-        int n = JOptionPane.showOptionDialog(this,
+    public void performExit() {
+        int selection = JOptionPane.showConfirmDialog(
+                this,
                 "Вы действительно хотите выйти?",
                 "Подтверждение выхода",
                 JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
+                JOptionPane.QUESTION_MESSAGE
+        );
 
-        if (n == JOptionPane.YES_OPTION) {
+        if (selection == JOptionPane.YES_OPTION) {
             System.exit(0);
         }
     }
